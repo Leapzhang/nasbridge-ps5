@@ -1652,12 +1652,11 @@ class Library final : public app::Concept
         else if (source_ == Source::unset || source_ == Source::failed)
             std::snprintf(count, sizeof(count), "Your NAS isn't connected");
         else if (filter_ == kAll)
-            std::snprintf(count, sizeof(count), "%d %s on your NAS", shown,
-                          shown == 1 ? "game" : "games");
+            std::snprintf(count, sizeof(count), "NAS 上有 %d 个游戏", shown);
         else if (filter_ == kNotInstalled)
-            std::snprintf(count, sizeof(count), "%d not on this PS5 yet", shown);
+            std::snprintf(count, sizeof(count), "%d 个游戏尚未安装到此 PS5", shown);
         else
-            std::snprintf(count, sizeof(count), "%d on this PS5", shown);
+            std::snprintf(count, sizeof(count), "此 PS5 上有 %d 个游戏", shown);
         paint.body(count, kMargin, 196, 24, paint.page_text_muted());
 
         // What's happening in the background, after the count: a pulsing
@@ -1673,7 +1672,7 @@ class Library final : public app::Concept
         else if (queue_.running() && !queue_.entries.empty())
         {
             const QueueEntry &head = queue_.entries.front();
-            status = "Copying " + head.title;
+            status = "正在复制 " + head.title;
             if (queue_.phase == TransferState::copying && head.size > 0)
             {
                 char text[64];
@@ -1688,15 +1687,14 @@ class Library final : public app::Concept
                 }
             }
             if (queue_.entries.size() > 1)
-                status += "  \u00b7  " + std::to_string(queue_.entries.size() - 1) + " more queued";
+                status += "  \u00b7  还有 " + std::to_string(queue_.entries.size() - 1) + " 个游戏排队中";
             pulsing = true;
         }
         else if (queue_.state == QueueState::paused)
         {
             // The hints below show Triangle opening the queue (a "\u25b3" here
             // isn't in the font: it showed as "?").
-            status = "Queue paused  \u00b7  " + std::to_string(queue_.entries.size()) +
-                     (queue_.entries.size() == 1 ? " game" : " games");
+            status = "队列已暂停  \u00b7  " + std::to_string(queue_.entries.size()) + " 个游戏";
         }
         else if (queue_.state == QueueState::blocked)
         {
@@ -1705,20 +1703,20 @@ class Library final : public app::Concept
         }
         else if (queue_.state == QueueState::failed)
         {
-            status = "Copying stopped: " + queue_.message;
+            status = "复制已停止：" + queue_.message;
             status_ink = theme.danger;
         }
         else if (removal_.busy())
         {
-            status = "Deleting " + removal_.title;
+            status = "正在删除 " + removal_.title;
             pulsing = true;
         }
         else if (nas_.active() && !loading_ && source_ != Source::loading)
         {
             status = progress_text_.empty() ? "Updating" : progress_text_;
             if (progress_total_ > 1)
-                status += "  (" + std::to_string(progress_done_ + 1) + " of " +
-                          std::to_string(progress_total_) + ")";
+                status += "  （" + std::to_string(progress_done_ + 1) + " / " +
+                          std::to_string(progress_total_) + "）";
             pulsing = true;
         }
         if (!status.empty())
@@ -1747,10 +1745,10 @@ class Library final : public app::Concept
         const Destination *place = destination();
         const bool internal = destination_ == kInternalGames;
         if (place != nullptr && place->total > 0)
-            std::snprintf(free_text, sizeof(free_text), "%.1f GB free",
+            std::snprintf(free_text, sizeof(free_text), "剩余 %.1f GB",
                           static_cast<double>(place->free) / 1e9);
         else if (internal && space_.known)
-            std::snprintf(free_text, sizeof(free_text), "%.1f GB free",
+            std::snprintf(free_text, sizeof(free_text), "剩余 %.1f GB",
                           static_cast<double>(space_.free) / 1e9);
         else
             std::snprintf(free_text, sizeof(free_text),
@@ -1806,15 +1804,15 @@ class Library final : public app::Concept
             break;
         case Source::failed:
             headline = failure_.headline;
-            detail = failure_.detail + " Press Options to check the settings.";
+            detail = failure_.detail + " 按选项键检查设置。";
             break;
         case Source::demo:
         case Source::ready:
             if (games_.empty())
             {
                 headline = "No games here yet";
-                detail = "Put game folders or game images (.exfat, .ffpfsc) in " +
-                         connection_.connection().folder + " on your NAS.";
+                detail = "请将游戏目录或镜像（.exfat、.ffpfsc）放入 NAS 的 " +
+                         connection_.connection().folder + "。";
             }
             else if (filter_ == kInstalled)
             {
